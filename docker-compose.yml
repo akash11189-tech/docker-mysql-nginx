@@ -1,0 +1,29 @@
+services:
+  mynginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./site:/usr/share/nginx/html
+      - ./conf.d:/etc/nginx/conf.d
+    depends_on:
+      - webapp
+
+  mymysql:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: testdb
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  webapp:
+    build: ./webapp
+    container_name: webapp
+    depends_on:
+      - mymysql
+    networks:
+      - default
+
+volumes:
+  mysql_data:
